@@ -194,3 +194,15 @@ make invariants      # Ephemeral PG proptest (500 cases), 20-way idempotency rac
 make e2e             # Playwright Chromium E2E across Public, Checkout, Merchant Portal & Admin
 make benchmark       # Run constrained 2c/3GB API + 4c/4GB PostgreSQL benchmark
 ```
+
+---
+
+## License
+
+This repository is source-available under the **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](LICENSE), [`NOTICE`](NOTICE)).
+
+- **Permitted:** Source inspection, modification, forking, redistribution, and patent use strictly for **non-commercial purposes** (personal learning, research, hobby projects, and qualifying non-commercial organizations).
+- **Prohibited:** Any **commercial use**, commercial hosting/SaaS operation, or **forking / incorporating this software or its derivative works into any commercial product or service** is strictly prohibited without a separate written commercial license from **Amin Qurjili** (`https://github.com/AminQurjili`).
+
+> Required Notice: Copyright (c) 2026 Amin Qurjili (https://github.com/AminQurjili/aegispay-gateway)
+
