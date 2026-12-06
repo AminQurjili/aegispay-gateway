@@ -1,0 +1,318 @@
+networks:
+  core-net:
+    driver: bridge
+  cde-net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  valkey_data:
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aegis}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-DEV_ONLY_aegis_pg_password_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-aegispay}
+      POSTGRES_HOST_AUTH_METHOD: scram-sha-256
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    command: ["postgres", "-c", "jit=off", "-c", "max_connections=100"]
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql
+    networks:
+      - core-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aegis} -d ${POSTGRES_DB:-aegispay}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  valkey:
+    image: valkey/valkey:9.2.1-alpine
+    restart: unless-stopped
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "${VALKEY_HOST_PORT:-6379}:6379"
+    volumes:
+      - valkey_data:/data
+    networks:
+      - core-net
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  vault-proxy:
+    build:
+      context: .
+      dockerfile: Dockerfile.rust
+      args:
+        BIN_NAME: vault-proxy
+    restart: unless-stopped
+    environment:
+      RUST_LOG: info
+      VAULT_PROXY_PORT: 8081
+      VAULT_MASTER_KEY: ${VAULT_MASTER_KEY:-DEV_ONLY_0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      VAULT_FINGERPRINT_KEY: ${VAULT_FINGERPRINT_KEY:-DEV_ONLY_fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210}
+      VAULT_SERVICE_TOKEN: ${VAULT_SERVICE_TOKEN:-DEV_ONLY_vault_internal_service_token_2026}
+      VAULT_ALLOWED_EGRESS_HOSTS: ${VAULT_ALLOWED_EGRESS_HOSTS:-pop-simulator:8090,api.stripe.com}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+    ports:
+      - "${VAULT_HOST_PORT:-8081}:8081"
+    networks:
+      - cde-net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/service", "--healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  pop-simulator:
+    build:
+      context: .
+      dockerfile: Dockerfile.rust
+      args:
+        BIN_NAME: pop-simulator
+    restart: unless-stopped
+    environment:
+      RUST_LOG: info
+      POP_SIM_PORT: 8090
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+    ports:
+      - "${POP_SIM_HOST_PORT:-8090}:8090"
+    networks:
+      - cde-net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/service", "--healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  db-init:
+    build:
+      context: .
+      dockerfile: Dockerfile.rust
+      args:
+        BIN_NAME: api
+    command: ["--migrate"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RUST_LOG: info
+      DATABASE_URL: postgres://${POSTGRES_USER:-aegis}:${POSTGRES_PASSWORD:-DEV_ONLY_aegis_pg_password_2026}@postgres:5432/${POSTGRES_DB:-aegispay}
+    networks:
+      - core-net
+
+  db-seed:
+    image: postgres:19-alpine
+    restart: "no"
+    depends_on:
+      db-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./scripts/seed-dev.sql:/seed-dev.sql:ro
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:-DEV_ONLY_aegis_pg_password_2026}
+      POSTGRES_USER: ${POSTGRES_USER:-aegis}
+      POSTGRES_DB: ${POSTGRES_DB:-aegispay}
+      SEED_DEV_DATA: ${SEED_DEV_DATA:-true}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        if [ "$$SEED_DEV_DATA" = "true" ]; then
+          psql -h postgres -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -v ON_ERROR_STOP=1 -f /seed-dev.sql
+          echo "Seed data applied successfully."
+        else
+          echo "Skipping dev seed (SEED_DEV_DATA=$$SEED_DEV_DATA)."
+        fi
+    networks:
+      - core-net
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.rust
+      args:
+        BIN_NAME: api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      vault-proxy:
+        condition: service_healthy
+      pop-simulator:
+        condition: service_healthy
+      db-seed:
+        condition: service_completed_successfully
+    environment:
+      RUST_LOG: info
+      API_PORT: 8080
+      API_DB_MAX_CONNECTIONS: ${API_DB_MAX_CONNECTIONS:-32}
+      DATABASE_URL: postgres://${POSTGRES_USER:-aegis}:${POSTGRES_PASSWORD:-DEV_ONLY_aegis_pg_password_2026}@postgres:5432/${POSTGRES_DB:-aegispay}
+      VALKEY_URL: redis://valkey:6379
+      VAULT_PROXY_URL: http://vault-proxy:8081
+      VAULT_SERVICE_TOKEN: ${VAULT_SERVICE_TOKEN:-DEV_ONLY_vault_internal_service_token_2026}
+      POP_SIM_URL: http://pop-simulator:8090
+      SESSION_SIGNING_SECRET: ${SESSION_SIGNING_SECRET:-DEV_ONLY_session_hmac_secret_at_least_32_bytes_long_2026}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      RATE_LIMIT_M2M_PER_SEC: ${RATE_LIMIT_M2M_PER_SEC:-100}
+      RATE_LIMIT_CHECKOUT_CONFIRM_PER_MIN: ${RATE_LIMIT_CHECKOUT_CONFIRM_PER_MIN:-30}
+      RATE_LIMIT_AUTH_LOGIN_PER_MIN: ${RATE_LIMIT_AUTH_LOGIN_PER_MIN:-10}
+      RATE_LIMIT_SANDBOX_CHECKOUT_PER_MIN: ${RATE_LIMIT_SANDBOX_CHECKOUT_PER_MIN:-20}
+    ports:
+      - "${API_HOST_PORT:-8080}:8080"
+    networks:
+      - core-net
+      - cde-net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/service", "--healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  workers:
+    build:
+      context: .
+      dockerfile: Dockerfile.rust
+      args:
+        BIN_NAME: workers
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      vault-proxy:
+        condition: service_healthy
+      pop-simulator:
+        condition: service_healthy
+      db-seed:
+        condition: service_completed_successfully
+    environment:
+      RUST_LOG: info
+      WORKERS_PORT: 8082
+      DATABASE_URL: postgres://${POSTGRES_USER:-aegis}:${POSTGRES_PASSWORD:-DEV_ONLY_aegis_pg_password_2026}@postgres:5432/${POSTGRES_DB:-aegispay}
+      VALKEY_URL: redis://valkey:6379
+      VAULT_PROXY_URL: http://vault-proxy:8081
+      VAULT_SERVICE_TOKEN: ${VAULT_SERVICE_TOKEN:-DEV_ONLY_vault_internal_service_token_2026}
+      POP_SIM_URL: http://pop-simulator:8090
+      ALLOW_LOCAL_WEBHOOKS: ${ALLOW_LOCAL_WEBHOOKS:-true}
+      RECON_MIN_AGE_SECONDS: ${RECON_MIN_AGE_SECONDS:-5}
+    ports:
+      - "${WORKERS_HOST_PORT:-8082}:8082"
+    networks:
+      - core-net
+      - cde-net
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/service", "--healthcheck"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+        NEXT_PUBLIC_VAULT_PROXY_URL: ${NEXT_PUBLIC_VAULT_PROXY_URL:-http://localhost:8081}
+        NEXT_PUBLIC_POP_SIM_URL: http://localhost:${POP_SIM_HOST_PORT:-8090}
+        NEXT_PUBLIC_ENVIRONMENT: ${NEXT_PUBLIC_ENVIRONMENT:-sandbox}
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+      vault-proxy:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080}
+      NEXT_PUBLIC_VAULT_PROXY_URL: ${NEXT_PUBLIC_VAULT_PROXY_URL:-http://localhost:8081}
+      NEXT_PUBLIC_POP_SIM_URL: http://localhost:${POP_SIM_HOST_PORT:-8090}
+      NEXT_PUBLIC_ENVIRONMENT: ${NEXT_PUBLIC_ENVIRONMENT:-sandbox}
+      INTERNAL_API_URL: http://api:8080
+    ports:
+      - "${WEB_HOST_PORT:-3000}:3000"
+    networks:
+      - core-net
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+  ready-banner:
+    image: postgres:19-alpine
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+      vault-proxy:
+        condition: service_healthy
+      pop-simulator:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      workers:
+        condition: service_healthy
+      web:
+        condition: service_healthy
+    environment:
+      WEB_HOST_PORT: ${WEB_HOST_PORT:-3000}
+      API_HOST_PORT: ${API_HOST_PORT:-8080}
+      VAULT_HOST_PORT: ${VAULT_HOST_PORT:-8081}
+      POP_SIM_HOST_PORT: ${POP_SIM_HOST_PORT:-8090}
+      SEED_DEV_DATA: ${SEED_DEV_DATA:-true}
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        printf '\n'
+        printf '================================================================================\n'
+        printf '  AegisPay Gateway is HEALTHY and READY\n'
+        printf '================================================================================\n'
+        printf '  Web App & Hosted Checkout : http://localhost:%s\n' "$$WEB_HOST_PORT"
+        printf '  Interactive Sandbox       : http://localhost:%s/sandbox\n' "$$WEB_HOST_PORT"
+        printf '  Core REST API & OpenAPI   : http://localhost:%s/docs\n' "$$API_HOST_PORT"
+        printf '  PCI Vault Proxy           : http://localhost:%s/healthz\n' "$$VAULT_HOST_PORT"
+        printf '  Mock PoP Simulator        : http://localhost:%s\n' "$$POP_SIM_HOST_PORT"
+        printf '--------------------------------------------------------------------------------\n'
+        if [ "$$SEED_DEV_DATA" = "true" ]; then
+          printf '  Merchant Owner Account    : merchant@acme.local / MerchantDev!2026\n'
+          printf '  Merchant Dashboard        : http://localhost:%s/dashboard\n' "$$WEB_HOST_PORT"
+          printf '  Merchant Tenant ID        : 11111111-1111-7111-8111-111111111111\n'
+          printf '  Merchant API Key          : sk_test_acme_dev_000000000000000000000001\n'
+          printf '--------------------------------------------------------------------------------\n'
+          printf '  Super Admin Account       : admin@aegispay.local / AdminDev!2026\n'
+          printf '  Back Office Admin Console : http://localhost:%s/admin\n' "$$WEB_HOST_PORT"
+          printf '--------------------------------------------------------------------------------\n'
+          printf '  Sandbox Card (Approve)    : 4242 4242 4242 4242 | Future Exp | Any 3-digit CVV\n'
+        else
+          printf '  Dev seed disabled (SEED_DEV_DATA=%s)\n' "$$SEED_DEV_DATA"
+        fi
+        printf '================================================================================\n\n'
+        touch /tmp/ready
+        trap 'exit 0' TERM INT
+        while :; do
+          sleep 3600 &
+          wait $$!
+        done
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+    networks:
+      - core-net

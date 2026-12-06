@@ -1,0 +1,166 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            le.id AS entry_id,\n            le.journal_id,\n            lj.payment_intent_id,\n            lj.event_type,\n            lj.status AS \"journal_status: JournalStatus\",\n            lj.description,\n            la.code AS account_code,\n            le.direction AS \"direction: EntryDirection\",\n            le.amount_minor,\n            le.currency::text AS \"currency!\",\n            le.created_at\n        FROM ledger_entries le\n        JOIN ledger_accounts la ON la.id = le.account_id\n        JOIN ledger_journals lj ON lj.id = le.journal_id\n        WHERE la.merchant_id = $1\n        ORDER BY le.created_at DESC, le.id DESC\n        LIMIT $2 OFFSET $3\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entry_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_entries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "journal_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_entries",
+            "name": "journal_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "payment_intent_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "payment_intent_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "event_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "event_type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "journal_status: JournalStatus",
+        "type_info": {
+          "Custom": {
+            "name": "journal_status",
+            "kind": {
+              "Enum": [
+                "PENDING",
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "account_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "direction: EntryDirection",
+        "type_info": {
+          "Custom": {
+            "name": "entry_direction",
+            "kind": {
+              "Enum": [
+                "DEBIT",
+                "CREDIT"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "ledger_entries",
+            "name": "direction"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "amount_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_entries",
+            "name": "amount_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "currency!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ledger_entries",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "83a8c7e7d129fda913cdcf828831002c7e3ca71c18d1712b096b1b1a1386130b"
+}

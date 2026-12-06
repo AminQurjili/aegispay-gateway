@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE outbox_events\n        SET status = 'PENDING'::outbox_status,\n            attempts = 0,\n            next_attempt_at = now(),\n            last_error = NULL,\n            updated_at = now()\n        WHERE id = $1\n          AND merchant_id = $2\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "664f802c224a89c8209b0d616c24a43cafeb22b0ff1bad5425530992d1dd10c0"
+}

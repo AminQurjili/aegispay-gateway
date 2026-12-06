@@ -1,0 +1,32 @@
+# syntax=docker/dockerfile:1.7
+
+FROM rust:1.100.1-bookworm AS builder
+ARG BIN_NAME
+WORKDIR /app
+
+COPY Cargo.toml Cargo.lock* ./
+COPY .cargo ./.cargo
+COPY crates ./crates
+COPY migrations ./migrations
+COPY .sqlx ./.sqlx
+
+ENV SQLX_OFFLINE=true
+ENV CARGO_BUILD_JOBS=2
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/app/target,sharing=locked \
+    cargo build --release --bin "${BIN_NAME}" && \
+    cp "/app/target/release/${BIN_NAME}" /usr/local/bin/service
+
+FROM debian:bookworm-slim AS runtime
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd -g 10001 aegis \
+    && useradd -u 10001 -g 10001 -M -s /usr/sbin/nologin aegis
+
+COPY --from=builder /usr/local/bin/service /usr/local/bin/service
+COPY migrations /app/migrations
+
+WORKDIR /app
+USER 10001:10001
+
+ENTRYPOINT ["/usr/local/bin/service"]

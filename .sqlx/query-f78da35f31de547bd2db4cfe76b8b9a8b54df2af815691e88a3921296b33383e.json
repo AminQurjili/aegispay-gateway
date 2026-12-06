@@ -1,0 +1,139 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            lj.id,\n            lj.idempotency_key,\n            lj.payment_intent_id,\n            lj.reverses_journal_id,\n            lj.event_type,\n            lj.status AS \"status: JournalStatus\",\n            lj.description,\n            lj.created_at\n        FROM ledger_journals lj\n        WHERE ($1::uuid IS NULL OR EXISTS (\n            SELECT 1\n            FROM ledger_entries le\n            JOIN ledger_accounts la ON la.id = le.account_id\n            WHERE le.journal_id = lj.id\n              AND la.merchant_id = $1\n        ))\n        AND ($2::uuid IS NULL OR lj.payment_intent_id = $2)\n        AND ($3::text IS NULL OR lj.event_type = $3)\n        AND ($4::journal_status IS NULL OR lj.status = $4)\n        ORDER BY lj.created_at DESC, lj.id DESC\n        LIMIT $5 OFFSET $6\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "idempotency_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "idempotency_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "payment_intent_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "payment_intent_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "reverses_journal_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "reverses_journal_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "event_type",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "event_type"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status: JournalStatus",
+        "type_info": {
+          "Custom": {
+            "name": "journal_status",
+            "kind": {
+              "Enum": [
+                "PENDING",
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ledger_journals",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        {
+          "Custom": {
+            "name": "journal_status",
+            "kind": {
+              "Enum": [
+                "PENDING",
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          }
+        },
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "f78da35f31de547bd2db4cfe76b8b9a8b54df2af815691e88a3921296b33383e"
+}

@@ -1,0 +1,36 @@
+[package]
+name = "routing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+connector-kit.workspace = true
+domain.workspace = true
+hex.workspace = true
+ledger.workspace = true
+pop-simulator.workspace = true
+pop-stripe-adapter.workspace = true
+rand.workspace = true
+redis.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sqlx.workspace = true
+storage.workspace = true
+subtle.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+uuid.workspace = true
+vault-proxy.workspace = true
+wiremock.workspace = true

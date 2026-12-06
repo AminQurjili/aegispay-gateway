@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO payment_intents (\n            id, merchant_id, amount_minor, currency, capture_method, status, expires_at\n        )\n        VALUES ($1, $2, $3, $4, 'MANUAL', 'AUTHORIZED', now() + interval '1 day')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Bpchar"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "afef2b9d4ee09233d27733add5cc0cc8f669853921cbad009e79b728437145ce"
+}

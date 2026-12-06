@@ -1,0 +1,8 @@
+# Protected Core Architecture & PCI Boundaries
+/Cargo.toml                     @aegispay-principals
+/deny.toml                      @aegispay-security
+/migrations/                    @aegispay-principals @aegispay-data
+/crates/domain/                 @aegispay-principals
+/crates/ledger/                 @aegispay-principals
+/crates/vault-proxy/            @aegispay-security
+/security/                      @aegispay-security

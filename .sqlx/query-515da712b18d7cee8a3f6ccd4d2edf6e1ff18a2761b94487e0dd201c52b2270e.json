@@ -1,0 +1,309 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id,\n            merchant_id,\n            amount_minor,\n            authorized_minor,\n            captured_minor,\n            refunded_minor,\n            currency::text AS \"currency!\",\n            capture_method::text AS \"capture_method!\",\n            status::text AS \"status!\",\n            client_secret_hash,\n            vault_token_id,\n            card_bin,\n            card_last4::text AS card_last4,\n            card_brand,\n            card_exp_month,\n            card_exp_year,\n            customer_email,\n            description,\n            metadata,\n            next_action,\n            failure_code,\n            failure_message,\n            version,\n            expires_at,\n            created_at,\n            updated_at\n        FROM payment_intents\n        WHERE id = $1\n          AND merchant_id = $2\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "merchant_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "merchant_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "amount_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "amount_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "authorized_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "authorized_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "captured_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "captured_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "refunded_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "refunded_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "currency!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "capture_method!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "client_secret_hash",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "client_secret_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "vault_token_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "vault_token_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "card_bin",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "card_bin"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "card_last4",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "card_brand",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "card_brand"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "card_exp_month",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "card_exp_month"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "card_exp_year",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "card_exp_year"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "customer_email",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "customer_email"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "description",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "description"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "metadata",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "metadata"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "next_action",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "next_action"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "failure_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "failure_code"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "failure_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "failure_message"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "version",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "payment_intents",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      true,
+      true,
+      true,
+      null,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "515da712b18d7cee8a3f6ccd4d2edf6e1ff18a2761b94487e0dd201c52b2270e"
+}

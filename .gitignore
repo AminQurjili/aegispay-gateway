@@ -1,0 +1,28 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# Vault dev storage
+/tmp/
+*.sqlite
+*.db
+
+# Node / Next.js
+apps/web/node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/dist/
+apps/web/playwright-report/
+apps/web/test-results/
+apps/web/.env*.local
+apps/web/next-env.d.ts
+*.tsbuildinfo
+
+# Logs & OS
+*.log
+.DS_Store

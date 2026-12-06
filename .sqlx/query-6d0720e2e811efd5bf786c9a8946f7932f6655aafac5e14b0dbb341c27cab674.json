@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    UPDATE idempotency_keys\n                    SET locked_until = $4,\n                        updated_at = $5\n                    WHERE merchant_id = $1\n                      AND endpoint = $2\n                      AND idempotency_key = $3\n                    ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6d0720e2e811efd5bf786c9a8946f7932f6655aafac5e14b0dbb341c27cab674"
+}

@@ -1,0 +1,138 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            wd.id,\n            wd.outbox_event_id,\n            wd.webhook_endpoint_id,\n            wd.attempt_number,\n            wd.http_status,\n            wd.response_body_excerpt,\n            wd.latency_ms,\n            wd.succeeded,\n            wd.error_message,\n            wd.created_at\n        FROM webhook_deliveries wd\n        INNER JOIN webhook_endpoints we ON we.id = wd.webhook_endpoint_id\n        WHERE we.merchant_id = $1\n        ORDER BY wd.created_at DESC\n        LIMIT $2 OFFSET $3\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "outbox_event_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "outbox_event_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "webhook_endpoint_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "webhook_endpoint_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "attempt_number",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "attempt_number"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "http_status",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "http_status"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "response_body_excerpt",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "response_body_excerpt"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "latency_ms",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "latency_ms"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "succeeded",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "succeeded"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "error_message",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "error_message"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "webhook_deliveries",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "ddf8f93b0af8aae9e4186d17877ed7dba0afe8238d3368ae54bd039cc03a1b65"
+}

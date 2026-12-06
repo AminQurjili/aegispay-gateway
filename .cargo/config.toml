@@ -1,0 +1,3 @@
+[build]
+# Keep parallel jobs bounded for predictable local/CI memory usage
+jobs = 2

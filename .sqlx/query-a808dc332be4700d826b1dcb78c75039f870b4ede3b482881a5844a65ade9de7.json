@@ -1,0 +1,127 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            id,\n            name,\n            slug,\n            status::text AS \"status!\",\n            default_currency::text AS \"default_currency!\",\n            fee_bps,\n            fee_fixed_minor,\n            auto_failover_enabled,\n            created_at,\n            updated_at\n        FROM merchants\n        ORDER BY created_at DESC\n        LIMIT $1 OFFSET $2\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "slug",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "slug"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "default_currency!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "fee_bps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "fee_bps"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "fee_fixed_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "fee_fixed_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "auto_failover_enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "auto_failover_enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "merchants",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "a808dc332be4700d826b1dcb78c75039f870b4ede3b482881a5844a65ade9de7"
+}

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE payment_intents\n        SET status = 'FAILED'::payment_intent_status,\n            failure_code = 'UNKNOWN',\n            failure_message = 'cleaned up stale test row'\n        WHERE status = 'UNKNOWN_PENDING_RECON'::payment_intent_status\n          AND merchant_id <> $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f1654912659527e804662e0c8348c0b8e95c38c8644d51452ec3ab17a388ab4b"
+}

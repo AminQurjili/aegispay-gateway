@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            la.account_group,\n            la.account_type AS \"account_type: AccountType\",\n            la.currency::text AS \"currency!\",\n            COALESCE(SUM(lb.pending_minor), 0)::BIGINT AS \"pending_minor!\",\n            COALESCE(SUM(lb.posted_minor), 0)::BIGINT AS \"posted_minor!\"\n        FROM ledger_accounts la\n        JOIN ledger_balances lb ON lb.account_id = la.id\n        WHERE ($1::text IS NULL OR la.currency = $1)\n        GROUP BY la.account_group, la.account_type, la.currency\n        ORDER BY la.currency ASC, la.account_group ASC\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_group",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "account_group"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "account_type: AccountType",
+        "type_info": {
+          "Custom": {
+            "name": "account_type",
+            "kind": {
+              "Enum": [
+                "ASSET",
+                "LIABILITY",
+                "EQUITY",
+                "REVENUE",
+                "EXPENSE"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "account_type"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "currency!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "pending_minor!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "posted_minor!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "09723702621f3c9db6178813958c073e9490be64447070d44f0f6477a64540e1"
+}

@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO ledger_accounts (\n            id, merchant_id, account_group, code, account_type, currency, allow_negative\n        )\n        VALUES ($1, $2, $3, $4, $5, $6, $7)\n        ON CONFLICT (code) DO NOTHING\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        {
+          "Custom": {
+            "name": "account_type",
+            "kind": {
+              "Enum": [
+                "ASSET",
+                "LIABILITY",
+                "EQUITY",
+                "REVENUE",
+                "EXPENSE"
+              ]
+            }
+          }
+        },
+        "Bpchar",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c88c39615ebccf215aade807797aac3904a87c5001bb9e94f22f83a0cb40da65"
+}

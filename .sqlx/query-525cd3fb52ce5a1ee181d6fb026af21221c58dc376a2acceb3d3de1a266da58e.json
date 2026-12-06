@@ -1,0 +1,129 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE pop_configs\n        SET priority = COALESCE($2, priority),\n            enabled = COALESCE($3, enabled),\n            cost_bps = COALESCE($4, cost_bps),\n            cost_fixed_minor = COALESCE($5, cost_fixed_minor),\n            supported_currencies = COALESCE($6, supported_currencies),\n            updated_at = now()\n        WHERE provider_id = $1\n        RETURNING\n            id,\n            provider_id,\n            display_name,\n            priority,\n            supported_currencies,\n            enabled,\n            cost_bps,\n            cost_fixed_minor,\n            updated_at\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "provider_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "provider_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "priority",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "priority"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "supported_currencies",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "supported_currencies"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "enabled",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "enabled"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "cost_bps",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "cost_bps"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "cost_fixed_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "cost_fixed_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "pop_configs",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4",
+        "Bool",
+        "Int4",
+        "Int8",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "525cd3fb52ce5a1ee181d6fb026af21221c58dc376a2acceb3d3de1a266da58e"
+}

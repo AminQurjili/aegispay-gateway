@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT pending_minor, posted_minor, version\n        FROM ledger_balances\n        WHERE account_id = $1\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pending_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_balances",
+            "name": "pending_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "posted_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_balances",
+            "name": "posted_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "version",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_balances",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "cab5f869b9c9885d1cacc4159eff7f3a6c3338718b4aa5b991a52a7066c5bc56"
+}

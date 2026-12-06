@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO outbox_events (\n            id,\n            merchant_id,\n            event_type,\n            aggregate_id,\n            payload,\n            status,\n            attempts,\n            next_attempt_at\n        )\n        VALUES ($1, $2, $3, $4, $5, 'PENDING'::outbox_status, 0, now())\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d17df9f3d43a589008c39b932a89e96a521250372f236cdf2c55388aa1698d5"
+}

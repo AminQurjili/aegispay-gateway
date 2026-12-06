@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO ledger_journals (id, idempotency_key, event_type, status, description)\n        VALUES ($1, $2, 'CAPTURE', 'POSTED', 'raw unbalanced trigger test')\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db3602e84f41233b1e2926be77f9718e302126374668eb2bc2e82784ec6e6f0f"
+}

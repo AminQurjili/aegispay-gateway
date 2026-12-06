@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE payment_attempts\n        SET status = $2::text::payment_attempt_status,\n            pop_reference = COALESCE($3, pop_reference),\n            auth_code = COALESCE($4, auth_code),\n            canonical_decline_code = $5,\n            raw_provider_code = $6,\n            latency_ms = COALESCE($7, latency_ms),\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d094fe84a5f93472fa473e1fe88821c93abbfbf26e12f58ac1015f2398a4e7d3"
+}

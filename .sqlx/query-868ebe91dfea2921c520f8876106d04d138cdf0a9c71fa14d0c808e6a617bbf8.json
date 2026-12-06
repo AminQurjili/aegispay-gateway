@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE idempotency_keys\n                SET status = 'IN_PROGRESS'::idempotency_status,\n                    recovery_point = NULL,\n                    response_code = NULL,\n                    response_body = NULL,\n                    locked_until = $4,\n                    updated_at = $5\n                WHERE merchant_id = $1\n                  AND endpoint = $2\n                  AND idempotency_key = $3\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "868ebe91dfea2921c520f8876106d04d138cdf0a9c71fa14d0c808e6a617bbf8"
+}

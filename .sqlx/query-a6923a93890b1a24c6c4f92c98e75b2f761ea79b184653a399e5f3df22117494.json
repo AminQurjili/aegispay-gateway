@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE outbox_events\n        SET status = 'DELIVERED'::outbox_status,\n            delivered_at = now()\n        WHERE merchant_id <> $1\n          AND status = 'PENDING'::outbox_status\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a6923a93890b1a24c6c4f92c98e75b2f761ea79b184653a399e5f3df22117494"
+}

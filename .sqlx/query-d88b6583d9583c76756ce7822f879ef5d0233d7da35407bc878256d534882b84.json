@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO ledger_accounts (\n                id, merchant_id, account_group, code, account_type, currency, allow_negative\n            )\n            VALUES ($1, NULL, $2, $3, 'ASSET', 'USD', TRUE)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d88b6583d9583c76756ce7822f879ef5d0233d7da35407bc878256d534882b84"
+}

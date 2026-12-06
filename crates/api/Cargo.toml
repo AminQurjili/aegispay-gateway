@@ -1,0 +1,54 @@
+[package]
+name = "api"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+domain.workspace = true
+ledger.workspace = true
+storage.workspace = true
+routing.workspace = true
+connector-kit.workspace = true
+pop-simulator.workspace = true
+pop-stripe-adapter.workspace = true
+
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+time.workspace = true
+
+tokio.workspace = true
+axum.workspace = true
+axum-extra.workspace = true
+http.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+reqwest.workspace = true
+url.workspace = true
+utoipa.workspace = true
+utoipa-scalar.workspace = true
+
+sqlx.workspace = true
+redis.workspace = true
+
+argon2.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+jsonwebtoken.workspace = true
+hex.workspace = true
+rand.workspace = true
+
+tracing.workspace = true
+tracing-subscriber.workspace = true
+metrics.workspace = true
+metrics-exporter-prometheus.workspace = true
+
+[dev-dependencies]
+vault-proxy.workspace = true
+wiremock.workspace = true

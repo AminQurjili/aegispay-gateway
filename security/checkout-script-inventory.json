@@ -1,0 +1,27 @@
+{
+  "schema_version": "1.0.0",
+  "pci_requirement": "PCI DSS v4.0.1 Req 6.4.3 & 11.6.1",
+  "route": "/pay/[intentId]",
+  "csp_policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' ${NEXT_PUBLIC_API_URL} ${NEXT_PUBLIC_VAULT_PROXY_URL}; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'",
+  "third_party_scripts_allowed": false,
+  "scripts": [
+    {
+      "id": "nextjs-first-party-checkout-bundle",
+      "origin": "self",
+      "components": [
+        "apps/web/src/app/pay/[intentId]/layout.tsx",
+        "apps/web/src/app/pay/[intentId]/page.tsx",
+        "apps/web/src/components/checkout/vault-card-form.tsx",
+        "apps/web/src/components/checkout/three-ds-modal.tsx",
+        "apps/web/src/components/checkout/payment-receipt.tsx",
+        "apps/web/src/components/checkout/pending-recon-view.tsx",
+        "apps/web/src/components/checkout/sandbox-cards-drawer.tsx"
+      ],
+      "purpose": "First-party Next.js App Router runtime and isolated Hosted Checkout client components",
+      "business_justification": "Renders payment summary, validates Luhn check digit and expiry client-side, posts raw PAN/CVV exclusively to vault-proxy (/vault/v1/tokens), clears PAN/CVV from React state immediately, handles 3DS2 ACS OTP modal, and polls UNKNOWN_PENDING_RECON recovery.",
+      "integrity_control": "Strict CSP script-src 'self' with object-src 'none' and frame-ancestors 'none'; zero third-party scripts or analytics loaded on /pay/* routes.",
+      "approved_by": "Principal Security Architect",
+      "reviewed_at": "2026-12-06"
+    }
+  ]
+}

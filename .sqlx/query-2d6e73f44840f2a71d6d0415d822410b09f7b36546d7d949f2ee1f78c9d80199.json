@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE payment_intents SET expires_at = now() - interval '60 seconds' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d6e73f44840f2a71d6d0415d822410b09f7b36546d7d949f2ee1f78c9d80199"
+}

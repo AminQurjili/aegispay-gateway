@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        UPDATE outbox_events\n        SET status = 'DEAD_LETTER'::outbox_status,\n            attempts = attempts + 1,\n            last_error = $2,\n            updated_at = now()\n        WHERE id = $1\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0f4cee3c3040749dc38094b588a0080536d16f05e643a46a4945fb83cd3478ff"
+}

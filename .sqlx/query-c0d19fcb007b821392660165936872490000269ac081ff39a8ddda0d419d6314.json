@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO ledger_balances (account_id, pending_minor, posted_minor, version)\n            VALUES ($1, 0, 0, 0)\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c0d19fcb007b821392660165936872490000269ac081ff39a8ddda0d419d6314"
+}

@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT\n            lb.account_id,\n            lb.pending_minor,\n            lb.posted_minor,\n            la.account_type AS \"account_type: AccountType\",\n            la.currency,\n            la.allow_negative,\n            la.code\n        FROM ledger_balances lb\n        JOIN ledger_accounts la ON la.id = lb.account_id\n        WHERE lb.account_id = ANY($1)\n        ORDER BY lb.account_id ASC\n        FOR UPDATE OF lb\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ledger_balances",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pending_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_balances",
+            "name": "pending_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "posted_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "ledger_balances",
+            "name": "posted_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "account_type: AccountType",
+        "type_info": {
+          "Custom": {
+            "name": "account_type",
+            "kind": {
+              "Enum": [
+                "ASSET",
+                "LIABILITY",
+                "EQUITY",
+                "REVENUE",
+                "EXPENSE"
+              ]
+            }
+          }
+        },
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "account_type"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "currency",
+        "type_info": "Bpchar",
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "allow_negative",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "allow_negative"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ledger_accounts",
+            "name": "code"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "6513c782dad5c07562e317d1cee438c3ff624c4fb4ab36ba6953e0d809410089"
+}

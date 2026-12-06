@@ -1,0 +1,27 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        INSERT INTO payment_intents (\n            id,\n            merchant_id,\n            amount_minor,\n            authorized_minor,\n            captured_minor,\n            refunded_minor,\n            currency,\n            capture_method,\n            status,\n            client_secret_hash,\n            customer_email,\n            description,\n            metadata,\n            version,\n            expires_at,\n            created_at,\n            updated_at\n        )\n        VALUES (\n            $1, $2, $3, 0, 0, 0, $4,\n            $5::text::capture_method,\n            $6::text::payment_intent_status,\n            $7, $8, $9, $10, $11, $12, $13, $14\n        )\n        ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Bpchar",
+        "Text",
+        "Text",
+        "Bytea",
+        "Text",
+        "Text",
+        "Jsonb",
+        "Int8",
+        "Timestamptz",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5b1d12e2d2e1d6f0bdfd303dfe70a3c14c574286623eadf8f5ea755a8ecb6e88"
+}

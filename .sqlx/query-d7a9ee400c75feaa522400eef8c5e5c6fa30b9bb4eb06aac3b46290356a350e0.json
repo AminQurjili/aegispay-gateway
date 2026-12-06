@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    UPDATE ledger_balances\n                    SET posted_minor = posted_minor + $2,\n                        version      = version + 1,\n                        updated_at   = now()\n                    WHERE account_id = $1\n                    ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d7a9ee400c75feaa522400eef8c5e5c6fa30b9bb4eb06aac3b46290356a350e0"
+}

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        SELECT COALESCE(SUM(amount_minor), 0)::bigint AS \"total!\"\n        FROM refunds\n        WHERE payment_intent_id = $1\n          AND status = 'SUCCEEDED'::refund_status\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "41e94536c262c0e49b70171b332cff7de4834935a7d90af499b1aee49520fe72"
+}
